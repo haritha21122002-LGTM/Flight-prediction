@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Model Info — Airwise</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true">↗</span><span>airwise<span class="brand-dot">.</span></span></a>
+        <nav class="topbar-nav"><a class="topbar-link" href="{{ url_for('history') }}">Prediction history</a><a class="topbar-link" href="{{ url_for('home') }}">Back to planner</a></nav>
+    </header>
+    <main class="history-main">
+        <section class="insights-hero history-hero">
+            <div class="eyebrow"><span class="eyebrow-line"></span> ABOUT THE ESTIMATOR</div>
+            <h1>Model info<span>.</span></h1>
+            <p>The fare estimate uses the best-performing model selected from three trained approaches.</p>
+        </section>
+        <section class="history-panel">
+            <div class="history-heading"><div><span class="chart-kicker">ACTIVE PREDICTION MODEL</span><h2>{{ model_name }}</h2><p>Model file: {{ model_file }}</p></div></div>
+        </section>
+        <section class="model-section" aria-labelledby="models-title">
+            <div class="model-section-heading">
+                <span class="chart-kicker">HOW THE OPTIONS WORK</span>
+                <h2 id="models-title">Models compared</h2>
+                <p>Each diagram is a simple picture of how that model learns patterns in flight prices.</p>
+            </div>
+            <div class="model-grid">
+                <article class="model-card {% if model_name == 'Linear Regression' %}model-card-active{% endif %}">
+                    <div class="model-picture" role="img" aria-label="Scatter points with a straight best-fit line">
+                        <svg viewBox="0 0 240 120" aria-hidden="true">
+                            <path class="model-axis" d="M28 12v88h190"/><path class="model-line" d="M42 88 204 28"/>
+                            <circle class="model-dot" cx="55" cy="82" r="4"/><circle class="model-dot" cx="82" cy="77" r="4"/><circle class="model-dot" cx="99" cy="62" r="4"/><circle class="model-dot" cx="128" cy="59" r="4"/><circle class="model-dot" cx="147" cy="45" r="4"/><circle class="model-dot" cx="179" cy="39" r="4"/>
+                        </svg>
+                    </div>
+                    <h3>Linear Regression</h3>
+                    <p>Fits a straight line to estimate how flight details relate to price.</p>
+                    {% if model_name == 'Linear Regression' %}<span class="model-active-tag">Active model</span>{% endif %}
+                </article>
+                <article class="model-card {% if model_name == 'Decision Tree' %}model-card-active{% endif %}">
+                    <div class="model-picture" role="img" aria-label="A decision tree splitting into smaller branches">
+                        <svg viewBox="0 0 240 120" aria-hidden="true">
+                            <path class="tree-branch" d="M120 34 70 68M120 34l50 34M70 84 42 104M70 84l28 20M170 84l-28 20M170 84l28 20"/>
+                            <rect class="tree-node" x="100" y="12" width="40" height="24" rx="7"/><rect class="tree-leaf" x="50" y="65" width="40" height="20" rx="6"/><rect class="tree-leaf" x="150" y="65" width="40" height="20" rx="6"/>
+                            <circle class="tree-end" cx="42" cy="105" r="7"/><circle class="tree-end" cx="98" cy="105" r="7"/><circle class="tree-end" cx="142" cy="105" r="7"/><circle class="tree-end" cx="198" cy="105" r="7"/>
+                        </svg>
+                    </div>
+                    <h3>Decision Tree</h3>
+                    <p>Splits flights into smaller groups using rules, then estimates a price for each group.</p>
+                    {% if model_name == 'Decision Tree' %}<span class="model-active-tag">Active model</span>{% endif %}
+                </article>
+                <article class="model-card {% if model_name == 'Random Forest' %}model-card-active{% endif %}">
+                    <div class="model-picture" role="img" aria-label="Several decision trees combining their predictions">
+                        <svg viewBox="0 0 240 120" aria-hidden="true">
+                            <path class="tree-branch" d="M48 34 30 58m18-24 18 24M120 34l-18 24m18-24 18 24m36 0 18-24m-18 24-18-24M30 70v22m36-22v22m36-22v22m36-22v22m36-22v22m36-22v22M30 96l90 12m0-12L30 108m90 0 90-12m-90 12 90 12"/>
+                            <circle class="forest-root" cx="48" cy="29" r="8"/><circle class="forest-root" cx="120" cy="29" r="8"/><circle class="forest-root" cx="192" cy="29" r="8"/>
+                            <circle class="forest-leaf" cx="30" cy="65" r="6"/><circle class="forest-leaf" cx="66" cy="65" r="6"/><circle class="forest-leaf" cx="102" cy="65" r="6"/><circle class="forest-leaf" cx="138" cy="65" r="6"/><circle class="forest-leaf" cx="174" cy="65" r="6"/><circle class="forest-leaf" cx="210" cy="65" r="6"/><rect class="forest-result" x="98" y="98" width="44" height="18" rx="8"/>
+                        </svg>
+                    </div>
+                    <h3>Random Forest</h3>
+                    <p>Combines estimates from many decision trees to make one final prediction.</p>
+                    {% if model_name == 'Random Forest' %}<span class="model-active-tag">Active model</span>{% endif %}
+                </article>
+            </div>
+        </section>
+        <footer class="page-footer"><span>airwise<span class="brand-dot">.</span></span><span><a href="{{ url_for('home') }}">Back to fare estimator</a></span></footer>
+    </main>
+</body>
+</html>

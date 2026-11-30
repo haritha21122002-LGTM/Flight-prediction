@@ -1,0 +1,18 @@
+# Generated model artifact (regenerate with `python pre.py`)
+flight_price_prediction_model.pkl
+
+# Local prediction history
+prediction_history.db
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Local editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

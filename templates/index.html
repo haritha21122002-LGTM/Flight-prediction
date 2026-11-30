@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>Airwise — Flight Price Estimator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar" aria-label="Main navigation">
+        <a href="{{ url_for('home') }}" class="logo" aria-label="Airwise home">↗ airwise<span>.</span></a>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}" class="active"><i class="bi bi-airplane" aria-hidden="true"></i> Predict Price</a>
+            <a href="{{ url_for('insights') }}"><i class="bi bi-bar-chart" aria-hidden="true"></i> Insights</a>
+            <a href="{{ url_for('history') }}"><i class="bi bi-clock-history" aria-hidden="true"></i> History</a>
+            <a href="{{ url_for('model_info') }}"><i class="bi bi-cpu" aria-hidden="true"></i> Model Info</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero">
+            <div class="hero-copy">
+                <div class="eyebrow"><span class="eyebrow-line"></span> TRAVEL PLANNING, MADE CLEAR</div>
+                <h1>Good trips start<br>with <span>good timing.</span></h1>
+                <p>Plan your next journey with a data-powered estimate. Add your flight details and get a price prediction in seconds.</p>
+                <div class="hero-points">
+                    <span><i>✓</i> Quick estimate</span>
+                    <span><i>✓</i> Simple planning</span>
+                </div>
+            </div>
+            <div class="sky-art" aria-hidden="true">
+                <div class="sun-halo"><div class="sun"></div></div>
+                <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                <div class="plane">✈</div>
+                <div class="sky-label"><span class="sky-label-icon">✦</span><span><b>Plan with confidence</b><small>Your journey, at a glance</small></span></div>
+                <div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>
+            </div>
+        </section>
+
+        <section class="planner" aria-labelledby="planner-title">
+            <div class="planner-heading">
+                <div>
+                    <div class="step-label"><span>01</span> YOUR FLIGHT DETAILS</div>
+                    <h2 id="planner-title">Where are you headed?</h2>
+                    <p>Fill in the details below to see your estimated fare.</p>
+                </div>
+                <div class="secure-note"><span>✦</span> Estimate in seconds</div>
+            </div>
+
+            <form action="/predict" method="POST">
+                <div class="form-grid">
+                    <div class="field field-wide">
+                        <label for="airline">Airline</label>
+                        <div class="control-wrap"><span class="field-icon">✈</span>
+                            <select id="airline" name="airline" required>
+                                <option value="" disabled selected>Select an airline</option>
+                                <option>Air India</option><option>AirAsia</option><option>GO FIRST</option>
+                                <option>Indigo</option><option>SpiceJet</option><option>Vistara</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="source_city">From</label>
+                        <div class="control-wrap"><span class="field-icon">◎</span>
+                            <select id="source_city" name="source_city" required>
+                                <option value="" disabled selected>Departure city</option>
+                                <option>Delhi</option><option>Mumbai</option><option>Bangalore</option>
+                                <option>Kolkata</option><option>Hyderabad</option><option>Chennai</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="destination_city">To</label>
+                        <div class="control-wrap"><span class="field-icon">◎</span>
+                            <select id="destination_city" name="destination_city" required>
+                                <option value="" disabled selected>Arrival city</option>
+                                <option>Delhi</option><option>Mumbai</option><option>Bangalore</option>
+                                <option>Kolkata</option><option>Hyderabad</option><option>Chennai</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="departure_time">Departure time</label>
+                        <div class="control-wrap"><span class="field-icon">◷</span>
+                            <select id="departure_time" name="departure_time" required>
+                                <option value="" disabled selected>Choose a time</option>
+                                <option>Early Morning</option><option>Morning</option><option>Afternoon</option>
+                                <option>Evening</option><option>Night</option><option>Late Night</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="arrival_time">Arrival time</label>
+                        <div class="control-wrap"><span class="field-icon">◷</span>
+                            <select id="arrival_time" name="arrival_time" required>
+                                <option value="" disabled selected>Choose a time</option>
+                                <option>Early Morning</option><option>Morning</option><option>Afternoon</option>
+                                <option>Evening</option><option>Night</option><option>Late Night</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="stops">Stops</label>
+                        <div class="control-wrap"><span class="field-icon">⇢</span>
+                            <select id="stops" name="stops" required>
+                                <option value="" disabled selected>Select stops</option>
+                                <option value="zero">Non-stop</option><option value="one">1 stop</option>
+                                <option value="two_or_more">2 or more stops</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="class">Travel class</label>
+                        <div class="control-wrap"><span class="field-icon">◇</span>
+                            <select id="class" name="class" required>
+                                <option value="" disabled selected>Select a class</option>
+                                <option>Economy</option><option>Business</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="duration">Flight duration</label>
+                        <div class="control-wrap"><span class="field-icon">◴</span>
+                            <input id="duration" type="number" step="0.01" name="duration" placeholder="e.g. 2.5" min="0.1" required>
+                            <span class="unit">hours</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="days_left">Days until departure</label>
+                        <div class="control-wrap"><span class="field-icon">▦</span>
+                            <input id="days_left" type="number" name="days_left" placeholder="e.g. 20" min="1" required>
+                            <span class="unit">days</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if error %}
+                <div class="message error-message" role="alert"><span>!</span><div><b>We couldn't make an estimate</b><br>{{ error }}</div></div>
+                {% endif %}
+
+                <div class="form-footer">
+                    <p><span>ⓘ</span> This is an estimate to help with your planning.</p>
+                    <button class="submit-button" type="submit">Estimate my fare <span aria-hidden="true">→</span></button>
+                </div>
+            </form>
+
+            {% if prediction is defined %}
+            <div class="result-card" aria-live="polite">
+                <div class="result-icon">₹</div>
+                <div class="result-copy"><span>YOUR ESTIMATED FARE</span><strong>₹ {{ "%.2f"|format(prediction) }}</strong><small>{{ prediction_airline }} to {{ prediction_destination }} · Use this estimate as a guide while planning your trip.</small></div>
+                <div class="result-sparkle" aria-hidden="true">✦</div>
+            </div>
+            {% endif %}
+        </section>
+
+        <footer class="page-footer"><span>airwise<span class="brand-dot">.</span></span><span>Made for smoother travel planning</span></footer>
+    </main>
+</body>
+</html>

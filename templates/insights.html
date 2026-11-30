@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>Flight Insights — Airwise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="Airwise home">
+            <span class="brand-mark" aria-hidden="true">↗</span><span>airwise<span class="brand-dot">.</span></span>
+        </a>
+        <a class="topbar-link" href="{{ url_for('home') }}"><span aria-hidden="true">←</span> Back to planner</a>
+    </header>
+    <main class="insights-main">
+        <section class="insights-hero">
+            <div class="eyebrow"><span class="eyebrow-line"></span> FLIGHT DATA AT A GLANCE</div>
+            <h1>Travel insights<span>.</span></h1>
+            <p>Explore how average flight prices vary across airlines, cabin classes, destinations, stop counts, and booking lead times.</p>
+            <div class="data-badge"><span class="live-dot"></span> Based on your flight dataset</div>
+        </section>
+
+        {% if error %}
+        <div class="message error-message" role="alert"><span>!</span><div><b>Charts are unavailable</b><br>{{ error }}</div></div>
+        {% else %}
+        <section class="metric-grid" aria-label="Dataset summary">
+            <article class="metric-card metric-indigo"><span class="metric-icon">▤</span><div><small>FLIGHTS ANALYZED</small><strong>{{ "{:,}".format(records_analyzed) }}</strong><span>flight records</span></div></article>
+            <article class="metric-card metric-teal"><span class="metric-icon">₹</span><div><small>AVERAGE FARE</small><strong>₹{{ "{:,}".format(average_fare) }}</strong><span>across the dataset</span></div></article>
+            <article class="metric-card metric-amber"><span class="metric-icon">✈</span><div><small>AIRLINES COVERED</small><strong>{{ airlines_count }}</strong><span>in this dataset</span></div></article>
+        </section>
+        <section class="chart-grid" aria-label="Flight price charts">
+            <article class="chart-card">
+                <div class="chart-heading"><div><span class="chart-kicker">AIRLINE COMPARISON</span><h2>Average fare by airline</h2><p>Typical fare in the dataset for each airline.</p></div><span class="chart-symbol">✈</span></div>
+                <div class="chart-box"><canvas id="airlineChart" aria-label="Average fare by airline" role="img"></canvas></div>
+            </article>
+            <article class="chart-card">
+                <div class="chart-heading"><div><span class="chart-kicker">CABIN CLASS</span><h2>Economy vs. Business</h2><p>Average fare by travel class.</p></div><span class="chart-symbol">◇</span></div>
+                <div class="chart-box"><canvas id="classChart" aria-label="Average fare by class" role="img"></canvas></div>
+            </article>
+            <article class="chart-card">
+                <div class="chart-heading"><div><span class="chart-kicker">DESTINATION</span><h2>Average fare by destination</h2><p>Compare typical fares across destination cities.</p></div><span class="chart-symbol">⌖</span></div>
+                <div class="chart-box"><canvas id="destinationChart" aria-label="Average fare by destination city" role="img"></canvas></div>
+            </article>
+            <article class="chart-card">
+                <div class="chart-heading"><div><span class="chart-kicker">FLIGHT ROUTE</span><h2>Stops vs. average fare</h2><p>Compare fares for nonstop and connecting flights.</p></div><span class="chart-symbol">⇢</span></div>
+                <div class="chart-box"><canvas id="stopsChart" aria-label="Average fare by number of stops" role="img"></canvas></div>
+            </article>
+            <article class="chart-card chart-wide">
+                <div class="chart-heading"><div><span class="chart-kicker">BOOKING WINDOW</span><h2>Fare by days before departure</h2><p>See how average fares shift as departure gets closer.</p></div><span class="chart-symbol">◷</span></div>
+                <div class="chart-box chart-box-tall"><canvas id="daysChart" aria-label="Average fare by days left until departure" role="img"></canvas></div>
+            </article>
+        </section>
+        <p class="chart-note"><span>ⓘ</span> Charts show averages from the dataset and are for general comparison; individual fares can differ.</p>
+        {% endif %}
+        <footer class="page-footer"><span>airwise<span class="brand-dot">.</span></span><span><a href="{{ url_for('home') }}">Back to fare estimator</a></span></footer>
+    </main>
+
+    {% if not error %}
+    <script>
+        const money = value => '₹' + Number(value).toLocaleString('en-IN');
+        const palette = { navy: '#24366f', blue: '#4967db', teal: '#36a99b', amber: '#e8ad67', pale: '#e8edfc', grid: '#edf1f7', text: '#78859b' };
+        Chart.defaults.font.family = 'DM Sans';
+        Chart.defaults.color = palette.text;
+        const common = { responsive: true, maintainAspectRatio: false, animation: { duration: 850, easing: 'easeOutQuart' }, plugins: { legend: { display: false }, tooltip: { backgroundColor: palette.navy, titleColor: '#fff', bodyColor: '#e5eafd', padding: 11, cornerRadius: 8, displayColors: false, callbacks: { label: item => ' Average fare: ' + money(item.raw) } } } };
+        const gridColor = palette.grid;
+        const tickColor = palette.text;
+        new Chart(document.getElementById('airlineChart'), {
+            type: 'bar',
+            data: { labels: {{ airline_labels|tojson }}, datasets: [{ data: {{ airline_values|tojson }}, backgroundColor: {{ airline_labels|length }} > 1 ? ['#24366f', '#4967db', '#6882e7', '#36a99b', '#e8ad67', '#9ba9ce'] : '#4967db', hoverBackgroundColor: '#304dbb', borderRadius: 6, maxBarThickness: 26, barPercentage: .7, categoryPercentage: .78 }] },
+            options: { ...common, indexAxis: 'y', scales: { x: { beginAtZero: true, grid: { color: gridColor }, border: { display: false }, ticks: { color: tickColor, callback: money, maxTicksLimit: 5 } }, y: { grid: { display: false }, border: { display: false }, ticks: { color: tickColor, font: { size: 10 } } } } }
+        });
+        new Chart(document.getElementById('classChart'), {
+            type: 'doughnut',
+            data: { labels: {{ class_labels|tojson }}, datasets: [{ data: {{ class_values|tojson }}, backgroundColor: ['#4967db', '#e8ad67', '#36a99b'], hoverBackgroundColor: ['#304dbb', '#d19043', '#21877c'], borderColor: '#fff', borderWidth: 5, hoverOffset: 6 }] },
+            options: { ...common, cutout: '70%', plugins: { ...common.plugins, legend: { display: true, position: 'bottom', labels: { color: tickColor, usePointStyle: true, pointStyle: 'circle', padding: 17, font: { family: 'DM Sans', size: 10 } } }, tooltip: common.plugins.tooltip } }
+        });
+        new Chart(document.getElementById('destinationChart'), {
+            type: 'bar',
+            data: { labels: {{ destination_labels|tojson }}, datasets: [{ data: {{ destination_values|tojson }}, backgroundColor: '#6882e7', hoverBackgroundColor: '#304dbb', borderRadius: 6, maxBarThickness: 30 }] },
+            options: { ...common, indexAxis: 'y', scales: { x: { beginAtZero: true, grid: { color: gridColor }, border: { display: false }, ticks: { color: tickColor, callback: money, maxTicksLimit: 5 } }, y: { grid: { display: false }, border: { display: false }, ticks: { color: tickColor } } } }
+        });
+        const stopNames = {{ stops_labels|tojson }}.map(value => ({ zero: 'Nonstop', one: '1 stop', two_or_more: '2 or more stops' }[value] || value));
+        new Chart(document.getElementById('stopsChart'), {
+            type: 'bar',
+            data: { labels: stopNames, datasets: [{ data: {{ stops_values|tojson }}, backgroundColor: ['#36a99b', '#4967db', '#e8ad67'], hoverBackgroundColor: '#304dbb', borderRadius: 6, maxBarThickness: 48 }] },
+            options: { ...common, scales: { x: { grid: { display: false }, border: { display: false }, ticks: { color: tickColor } }, y: { beginAtZero: true, grid: { color: gridColor }, border: { display: false }, ticks: { color: tickColor, callback: money } } } }
+        });
+        new Chart(document.getElementById('daysChart'), {
+            type: 'line',
+            data: { labels: {{ days_labels|tojson }}, datasets: [{ data: {{ days_values|tojson }}, borderColor: '#36a99b', backgroundColor: 'rgba(54,169,155,.13)', fill: true, tension: .32, pointRadius: 2, pointHoverRadius: 5, pointBackgroundColor: '#fff', pointBorderColor: '#21877c', pointBorderWidth: 2, borderWidth: 3 }] },
+            options: { ...common, scales: { x: { title: { display: true, text: 'Days left until departure', color: tickColor, font: { family: 'DM Sans', size: 11 } }, grid: { display: false }, border: { display: false }, ticks: { color: tickColor, maxTicksLimit: 12 } }, y: { beginAtZero: true, grid: { color: gridColor }, border: { display: false }, ticks: { color: tickColor, callback: money } } } }
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

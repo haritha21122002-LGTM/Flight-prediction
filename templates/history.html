@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>Prediction History — Airwise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="Airwise home"><span class="brand-mark" aria-hidden="true">↗</span><span>airwise<span class="brand-dot">.</span></span></a>
+        <nav class="topbar-nav"><a class="topbar-link" href="{{ url_for('insights') }}">Explore insights</a><a class="topbar-link" href="{{ url_for('home') }}">Back to planner</a></nav>
+    </header>
+    <main class="history-main">
+        <section class="insights-hero history-hero">
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR FLIGHT ESTIMATES</div>
+            <h1>Prediction history<span>.</span></h1>
+            <p>Review the estimates you’ve made, including the airline, destination, price, and date.</p>
+        </section>
+
+        <section class="history-panel" aria-label="Previous predictions">
+            <div class="history-heading">
+                <div><span class="chart-kicker">SAVED ESTIMATES</span><h2>Previous predictions</h2><p>{{ predictions|length }} prediction{{ '' if predictions|length == 1 else 's' }} saved on this device.</p></div>
+                {% if predictions %}
+                <form action="{{ url_for('clear_history') }}" method="post" onsubmit="return confirm('Clear all saved prediction history?');">
+                    <button class="clear-button" type="submit">Clear history</button>
+                </form>
+                {% endif %}
+            </div>
+            {% if predictions %}
+            <div class="history-table-wrap">
+                <table class="history-table">
+                    <thead><tr><th>Airline</th><th>Destination</th><th>Predicted price</th><th>Prediction date</th></tr></thead>
+                    <tbody>
+                    {% for item in predictions %}
+                        <tr><td>{{ item.airline }}</td><td>{{ item.destination }}</td><td class="history-price">₹{{ "{:,.2f}".format(item.predicted_price) }}</td><td>{{ item.predicted_at }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="history-empty"><span class="empty-icon">↗</span><h3>No predictions yet</h3><p>Your estimates will appear here after you submit a flight.</p><a class="submit-button" href="{{ url_for('home') }}">Make a prediction <span aria-hidden="true">→</span></a></div>
+            {% endif %}
+        </section>
+        <footer class="page-footer"><span>airwise<span class="brand-dot">.</span></span><span><a href="{{ url_for('home') }}">Back to fare estimator</a></span></footer>
+    </main>
+</body>
+</html>
